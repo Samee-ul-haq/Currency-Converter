@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 
-function useCurrencyInfo(currency) {
+function useCurrencyInfo(baseCurrency = "USD") {
   const [data, setData] = useState({});
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!currency) return; // don't fetch if currency is empty
+    if (!baseCurrency) return;
 
-    fetch(
-      `https://cdn.jsdelivr.net/gh/fawazahmed0/currency-api@1/latest/currencies/${currency}.json`
-    )
+    const API_KEY = "fca_live_WiDqPvPQrxmFAGJadguwlt9BvYSAFirQBNqkflpp"; 
+    const url = `https://api.freecurrencyapi.com/v1/latest?apikey=${API_KEY}&base_currency=${baseCurrency}`;
+
+    fetch(url)
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Network error: ${res.status} ${res.statusText}`);
@@ -17,11 +18,11 @@ function useCurrencyInfo(currency) {
         return res.json();
       })
       .then((res) => {
-        if (res[currency]) {
-          setData(res[currency]);
+        if (res && res.data) {
+          setData(res.data);   // ✅ correct: use res.data
           setError(null);
         } else {
-          throw new Error("Invalid currency data");
+          throw new Error("Invalid API response");
         }
       })
       .catch((err) => {
@@ -29,7 +30,7 @@ function useCurrencyInfo(currency) {
         setError(err.message);
         setData({});
       });
-  }, [currency]);
+  }, [baseCurrency]);
 
   return { data, error };
 }
